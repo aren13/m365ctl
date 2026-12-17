@@ -4,6 +4,21 @@ All notable changes to m365ctl are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.16.0](https://github.com/aren13/m365ctl/compare/v1.15.0...v1.16.0) (2026-12-17)
+
+### Added
+
+- Back up Exchange mail to searchable SQLite and catalogue deduplicated attachments.
+- Back up and verify OneDrive and SharePoint files with resumable local checkpoints.
+- Inspect SharePoint and personal OneDrive sites through tenant administration and apply audited, explicitly confirmed lock changes.
+
+### Fixed
+
+- Use the SharePoint tenant-root token audience for administrative requests.
+- Refresh audited authentication and HTTP dependencies.
+
 ## [1.15.0](https://github.com/aren13/m365ctl/compare/v1.14.0...v1.15.0) (2026-05-01)
 
 
@@ -39,25 +54,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 * **ci:** pin release-please target-branch to main ([c575ec5](https://github.com/aren13/m365ctl/commit/c575ec58f5fea0d7b213a347b2af29d5ca5ece87))
 * **ci:** pin release-please target-branch to main ([09b3ddd](https://github.com/aren13/m365ctl/commit/09b3ddde82bf1f96d5858e1336972c74df30bbef))
 * **ci:** use PAT for release-please so required checks run ([#43](https://github.com/aren13/m365ctl/issues/43)) ([12e07cc](https://github.com/aren13/m365ctl/commit/12e07cca72ca62ef1ae3ce6c08ad203376464c75))
-
-## [Unreleased]
-
-### Added
-- Resumable local `mail backup` and `od backup` commands with attachment
-  links, SHA-256 deduplication, and local file verification.
-- SharePoint tenant site inventory and audited lock-state administration
-  through `od admin`. Personal OneDrive sites are included.
-- **`--assume-yes` for mail verbs.** Advanced operators can now bypass the
-  non-irreversible TTY confirmation prompts (bulk-threshold prompts, the
-  external-recipient prompt, and unsafe-scope drive/mailbox prompts) by
-  passing `--assume-yes` on any `m365ctl mail <verb>` command that uses
-  the shared common args. The flag is gated by a new
-  `[safety].allow_no_tty_confirm` config field (default `false`), so
-  appending `--assume-yes` from an agent context fails closed unless the
-  operator has explicitly opted in. The literal-YES gates in
-  `mail clean` / `mail empty` are NEVER bypassed — those remain TTY-only
-  by design (irreversibility). Each bypass is logged to stderr.
-- `SafetyConfig` dataclass on `Config` (loaded from `[safety]` table).
 
 ## [1.13.0] — 2026-05-01
 
