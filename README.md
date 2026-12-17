@@ -117,6 +117,41 @@ Full walkthrough: [docs/setup/first-run.md](docs/setup/first-run.md) (≤ 20 min
 
 Each verb supports `--help`. See [docs/mail/convenience-commands.md](docs/mail/convenience-commands.md) for the convenience-verb reference.
 
+## Local backup and SharePoint administration
+
+Back up an Exchange mailbox into a searchable `mail.sqlite` and a separate
+`attachments.sqlite` with links to the messages and deduplicated payloads.
+Run the command again with the same destination to continue from its UTC checkpoint.
+
+```sh
+m365ctl mail backup --mailbox upn:user@example.com --since 2026-01-01 --dest ./backup/user
+m365ctl mail backup --mailbox upn:user@example.com --dest ./backup/user
+```
+
+Back up a SharePoint site, an individual OneDrive, or selected libraries by
+passing `--site-id`, `--user-id`, or `--drive-id`. To reuse a reviewed file
+plan, pass `--from-plan` with one JSON object per line. Each object needs
+`drive_id`, `item_id`, a safe relative `path`, `size`, and `etag`. An
+optional `sha256` allows the command to adopt a verified local copy.
+
+```sh
+m365ctl od backup --drive-id '<library-id>' --dest ./backup/files
+m365ctl od backup --verify --dest ./backup/files
+```
+
+Use the SharePoint administration endpoint to list sites and personal
+OneDrives and inspect their lock state. The configured certificate uses a
+SharePoint app token. See [SharePoint application permissions](docs/ops/pnp-powershell-setup.md#3b-grant-the-entra-app-sharepoint-api-permissions-not-just-graph).
+
+```sh
+m365ctl od admin --admin-url https://contoso-admin.sharepoint.com sites
+m365ctl od admin --admin-url https://contoso-admin.sharepoint.com site https://contoso.sharepoint.com/sites/team
+```
+
+The `lock` command previews a change. Applying it requires `--confirm` and
+`--expected-state` and records an audit entry. Archived sites follow
+[Microsoft's reactivation process](https://learn.microsoft.com/en-us/microsoft-365/archive/archive-manage).
+
 ## Safety model
 
 | Layer            | Behavior                                                                                              |
