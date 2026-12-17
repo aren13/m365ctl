@@ -1,7 +1,6 @@
 """Checkpointed local file snapshots with verified SHA-256 payload reuse."""
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
 import os
@@ -17,6 +16,7 @@ from pathlib import Path
 import httpx
 
 from m365ctl.common.graph import GraphError
+from m365ctl.common.read_backup import archive_lock
 
 _DB = ".m365ctl-drive-backup.sqlite"
 _BLOBS = "file-blobs"
@@ -138,6 +138,7 @@ def _store(
         except FileExistsError:
             if digest(blob) != received:
                 raise ValueError("Archive blob checksum mismatch")
+        blob.chmod(0o400)
         if prior_received != received:
             receipt.parent.mkdir(mode=0o700, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=receipt.parent, delete=False) as receipt_out:
@@ -207,11 +208,7 @@ def backup(
     root = root.resolve(strict=True)
     db_path = local_target(root, _DB, internal=True)
     lock_path = local_target(root, ".m365ctl-drive-backup.lock", internal=True)
-    with lock_path.open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise ValueError("Another process is writing this archive") from error
+    with archive_lock(lock_path):
         with closing(sqlite3.connect(db_path)) as db, ThreadPoolExecutor(max_workers=workers) as pool:
             db.executescript(_SCHEMA)
             _register(db, root, tenant, entries)

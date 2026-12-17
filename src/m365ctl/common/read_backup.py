@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import base64
 import json
+import sys
 import time
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
 from threading import Lock
 from typing import Any
 from urllib.parse import urlsplit
@@ -53,3 +56,21 @@ def pages(
             raise ValueError("Unexpected Microsoft Graph continuation URL")
         seen.add(link)
         page = graph.get_absolute(link, headers=headers)
+
+
+
+@contextmanager
+def archive_lock(path: Path) -> Iterator[None]:
+    """Allow one writer per local archive."""
+    with path.open("a+b") as stream:
+        try:
+            if sys.platform == "win32":
+                import msvcrt
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise ValueError("Another process is writing this archive") from error
+        yield

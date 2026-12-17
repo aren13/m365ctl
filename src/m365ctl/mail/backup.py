@@ -1,7 +1,6 @@
 """Incremental searchable mailbox snapshots and a separate attachment database."""
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import io
 import json
@@ -18,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from m365ctl.common.graph import GraphError
+from m365ctl.common.read_backup import archive_lock
 from m365ctl.common.retry import RetryExhausted
 
 _MAIL = """
@@ -201,6 +201,7 @@ def _attachment_data(
                 with tempfile.NamedTemporaryFile(dir=subfolder, delete=False) as stream:
                     stream.write(data)
                 Path(stream.name).replace(destination)
+            destination.chmod(0o400)
             note, inspection = _description(data, media)
             with db:
                 db.execute("INSERT OR IGNORE INTO objects VALUES (?,?,?,?,?,?)",
@@ -223,11 +224,7 @@ def capture(
     finish = timestamp(until)
     root.mkdir(parents=True, mode=0o700, exist_ok=True)
     root = root.resolve(strict=True)
-    with safe_child(root, ".m365ctl-mail-backup.lock").open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as error:
-            raise ValueError("Another process is writing this mailbox backup") from error
+    with archive_lock(safe_child(root, ".m365ctl-mail-backup.lock")):
         with (
             closing(sqlite3.connect(safe_child(root, "mail.sqlite"))) as mail,
             closing(sqlite3.connect(safe_child(root, "attachments.sqlite"))) as attach,
