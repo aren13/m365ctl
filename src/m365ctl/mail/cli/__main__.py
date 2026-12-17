@@ -59,6 +59,7 @@ _USAGE = (
     "  ooo          ooo show | ooo on --message ... | ooo off (auto-reply / OOO)\n"
     "  signature    signature show | signature set --from-file|--content\n"
     "  export       export {message,folder,mailbox,attachments} (read-only)\n"
+    "  backup       incremental local mail and attachment archives\n"
     "  delegate     delegate list|grant|revoke (PnP.PowerShell — ExchangeOnline)\n"
     "\n"
     "Convenience (Phase 14):\n"
@@ -100,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         from m365ctl.mail.cli.rules import main as f
     elif verb == "settings":
         from m365ctl.mail.cli.settings import main as f
+    elif verb == "backup":
+        from m365ctl.mail.cli.backup import main as f
     elif verb == "attach":
         from m365ctl.mail.cli.attach import main as f
     elif verb == "move":

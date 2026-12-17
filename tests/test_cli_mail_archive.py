@@ -58,7 +58,7 @@ def _seed_old_messages(catalog_path: Path, *, now: datetime) -> None:
 
 def test_archive_plan_out_writes_plan(tmp_path: Path, capsys) -> None:
     cfg = _write_config(tmp_path)
-    now = datetime(2026, 4, 25, 12, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
     _seed_old_messages(tmp_path / "mail.duckdb", now=now)
 
     plan_out = tmp_path / "plan.json"
@@ -99,7 +99,7 @@ def test_archive_confirm_dispatches_via_executors(
     tmp_path: Path, capsys
 ) -> None:
     cfg = _write_config(tmp_path)
-    now = datetime(2026, 4, 25, 12, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
     _seed_old_messages(tmp_path / "mail.duckdb", now=now)
 
     from m365ctl.mail.cli import archive as cli_archive

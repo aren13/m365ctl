@@ -43,6 +43,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Resumable local `mail backup` and `od backup` commands with attachment
+  links, SHA-256 deduplication, and local file verification.
+- SharePoint tenant site inventory and audited lock-state administration
+  through `od admin`. Personal OneDrive sites are included.
 - **`--assume-yes` for mail verbs.** Advanced operators can now bypass the
   non-irreversible TTY confirmation prompts (bulk-threshold prompts, the
   external-recipient prompt, and unsafe-scope drive/mailbox prompts) by

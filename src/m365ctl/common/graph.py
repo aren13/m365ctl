@@ -40,9 +40,17 @@ class GraphError(RuntimeError):
     present; ``None`` otherwise.
     """
 
-    def __init__(self, message: str, *, retry_after_seconds: float | None = None) -> None:
+    def __init__(
+        self, message: str, *, retry_after_seconds: float | None = None,
+        status_code: int | None = None,
+    ) -> None:
         super().__init__(message)
         self.retry_after_seconds = retry_after_seconds
+        self.status_code = status_code
+
+    @property
+    def code(self) -> str:
+        return str(self).split(":", 1)[0].strip()
 
 
 def is_transient_graph_error(exc: Exception) -> bool:
@@ -129,11 +137,12 @@ class GraphClient:
 
         return self._retry(_do)
 
-    def get_bytes(self, path: str) -> bytes:
+    def get_bytes(self, path: str, *, headers: dict | None = None) -> bytes:
         """GET; return raw response body bytes (e.g. attachment $value endpoint)."""
 
         def _do() -> bytes:
-            resp = self._client.get(path, headers=self._auth_headers())
+            merged = {**self._auth_headers(), **(headers or {})}
+            resp = self._client.get(path, headers=merged)
             self._maybe_raise(resp)
             return resp.content
 
@@ -286,21 +295,11 @@ class GraphClient:
             raise GraphError(
                 f"{code}: {msg}",
                 retry_after_seconds=_parse_retry_after(resp.headers.get("Retry-After")),
+                status_code=resp.status_code,
             )
 
     def _parse(self, resp: httpx.Response) -> dict:
-        if resp.status_code >= 400:
-            try:
-                body = resp.json() if resp.content else {}
-            except ValueError:
-                body = {}
-            err = body.get("error", {}) if isinstance(body, dict) else {}
-            code = err.get("code", f"HTTP{resp.status_code}")
-            msg = err.get("message", resp.text[:200])
-            raise GraphError(
-                f"{code}: {msg}",
-                retry_after_seconds=_parse_retry_after(resp.headers.get("Retry-After")),
-            )
+        self._maybe_raise(resp)
         if not resp.content:
             return {}
         return resp.json()
