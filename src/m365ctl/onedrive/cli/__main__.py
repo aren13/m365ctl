@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import sys
 
+from m365ctl.onedrive.cli import admin as admin_cli
 from m365ctl.onedrive.cli import audit_sharing as audit_sharing_cli
+from m365ctl.onedrive.cli import backup as backup_cli
 from m365ctl.onedrive.cli import auth as auth_cli
 from m365ctl.onedrive.cli import catalog as catalog_cli
 from m365ctl.onedrive.cli import clean as clean_cli
@@ -18,6 +20,8 @@ from m365ctl.onedrive.cli import search as search_cli
 from m365ctl.onedrive.cli import undo as undo_cli
 
 _SUBCOMMANDS = {
+    "admin": admin_cli.main,
+    "backup": backup_cli.main,
     "audit-sharing": audit_sharing_cli.main,
     "auth": auth_cli.main,
     "catalog": catalog_cli.main,

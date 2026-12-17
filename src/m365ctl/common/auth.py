@@ -9,6 +9,8 @@ Two flows, both using the same Azure AD app registration:
 """
 from __future__ import annotations
 
+import re
+
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -91,8 +93,18 @@ class AppOnlyCredential:
         )
 
     def get_token(self) -> str:
+        return self._get_token(GRAPH_SCOPES_APP_ONLY)
+
+    def get_sharepoint_token(self, admin_origin: str) -> str:
+        """Acquire the tenant SharePoint audience used by its admin endpoint."""
+        match = re.fullmatch(r"https://([a-z0-9][a-z0-9-]*)-admin\.sharepoint\.com", admin_origin)
+        if not match:
+            raise AuthError("Expected an HTTPS SharePoint tenant admin origin")
+        return self._get_token([f"https://{match[1]}.sharepoint.com/.default"])
+
+    def _get_token(self, scopes: list[str]) -> str:
         app = self._build_app()
-        result = app.acquire_token_for_client(scopes=GRAPH_SCOPES_APP_ONLY)
+        result = app.acquire_token_for_client(scopes=scopes)
         if "access_token" not in result:
             err = result.get("error", "unknown")
             desc = result.get("error_description", "")
