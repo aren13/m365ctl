@@ -540,7 +540,7 @@ wheels = [
 
 [[package]]
 name = "m365ctl"
-version = "1.13.0"
+version = "1.16.0"
 source = { editable = "." }
 dependencies = [
     { name = "cryptography" },
