@@ -1,9 +1,8 @@
 name: Release to PyPI
 
-# Triggered by pushing a `v<semver>` tag (e.g. `v1.12.0`). The job builds
-# the sdist + wheel with `uv build`, then uploads to PyPI using Trusted
-# Publishing (OIDC). No API tokens or secrets needed — the trust is bound
-# to this workflow file + the `pypi` environment in the repo settings.
+# Triggered by a `v<semver>` tag push or dispatched for a release tag by
+# Release Please. Builds the sdist + wheel with `uv build` and publishes via
+# PyPI Trusted Publishing, bound to this workflow and the `pypi` environment.
 #
 # Setup (one-time):
 #   1. Reserve the project name on PyPI (https://pypi.org/manage/account/publishing/)
@@ -20,10 +19,12 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 jobs:
   build:
     name: Build sdist + wheel
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
