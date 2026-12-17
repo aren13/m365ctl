@@ -91,8 +91,15 @@ class AppOnlyCredential:
         )
 
     def get_token(self) -> str:
+        return self._get_token(GRAPH_SCOPES_APP_ONLY)
+
+    def get_sharepoint_token(self, admin_origin: str) -> str:
+        """Acquire an app-only token for the explicitly specified SharePoint audience."""
+        return self._get_token([f"{admin_origin}/.default"])
+
+    def _get_token(self, scopes: list[str]) -> str:
         app = self._build_app()
-        result = app.acquire_token_for_client(scopes=GRAPH_SCOPES_APP_ONLY)
+        result = app.acquire_token_for_client(scopes=scopes)
         if "access_token" not in result:
             err = result.get("error", "unknown")
             desc = result.get("error_description", "")
