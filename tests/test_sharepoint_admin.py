@@ -74,3 +74,15 @@ def test_lock_preview_and_confirm_are_scoped_and_audited(monkeypatch, tmp_path, 
     entries = list(iter_audit_entries(AuditLogger(tmp_path)))
     assert entries[0]["before"]["LockState"] == "NoAccess"
     assert entries[1]["after"]["LockState"] == "ReadOnly"
+
+
+def test_sharepoint_admin_requests_tenant_root_token(monkeypatch):
+    from m365ctl.common.auth import AppOnlyCredential, AuthError
+
+    credential = object.__new__(AppOnlyCredential)
+    monkeypatch.setattr(credential, "_get_token", lambda scopes: scopes[0])
+    assert credential.get_sharepoint_token("https://contoso-admin.sharepoint.com") == (
+        "https://contoso.sharepoint.com/.default"
+    )
+    with pytest.raises(AuthError):
+        credential.get_sharepoint_token("https://other.example.com")
